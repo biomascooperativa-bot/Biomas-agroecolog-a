@@ -101,7 +101,7 @@ const DEMO = {abierto:true,entrega:"viernes",productos:[
  {id:"4",categoria:"Hierbas",nombre:"Perejil y ciboulette",unidad:"paquete",precio:700,stock:null,imagen:"",paso:1}]};
 
 let productos=[], carrito={}, cat="Todos", abierto=true, entrega="";
-let cfg={entregaTxt:"viernes",retiroTxt:"sábado",envioMin:10000,envioCosto:1500,bolsaCosto:600,aviso:""};
+let cfg={entregaTxt:"viernes",retiroTxt:"sábado",envioMin:10000,envioCosto:1500,bolsaCosto:600,aviso:"",retiroDir:""};
 const $=id=>document.getElementById(id);
 const money=n=>MONEDA+Number(n).toLocaleString("es-AR",{maximumFractionDigits:2});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -157,7 +157,7 @@ function resumen(){
 $("verPedido").onclick=()=>{
   abrir(`<h2>Tu pedido</h2><div style="margin-top:10px">${items().map(i=>`<div class="linea"><span>${i.cantidad} ${esc(i.unidad)} · ${esc(i.nombre)}${i.marca?" – "+esc(i.marca):""}</span><b>${money(i.subtotal)}</b></div>`).join("")}</div>
   <label class="opt"><input type="radio" name="tipo" value="envio" checked> <span>Envío a domicilio (${esc(cfg.entregaTxt)}, desde las 17 hs)</span></label>
-  <label class="opt"><input type="radio" name="tipo" value="retiro"> <span>Retiro (${esc(cfg.retiroTxt)}, de 10 a 13 hs)</span></label>
+  <label class="opt"><input type="radio" name="tipo" value="retiro"> <span>Retiro (${esc(cfg.retiroTxt)}, de 10 a 13 hs${cfg.retiroDir?", en "+esc(cfg.retiroDir):""})</span></label>
   <label class="opt"><input type="checkbox" id="f_bolsa"> <span>Tengo la bolsa retornable para devolver (si no, se suma ${money(cfg.bolsaCosto)})</span></label>
   <div id="resumen" style="margin-top:10px"></div>
   <p style="margin:0;color:#5d7060">💵 No hace falta pagar ahora. Abonás cuando recibís tu pedido.</p>
@@ -189,7 +189,7 @@ async function enviar(){
   ${r.items.map(i=>`<div class="linea"><span>${i.cantidad} ${esc(i.unidad)} · ${esc(i.nombre)}${i.marca?" – "+esc(i.marca):""}</span><b>${money(i.subtotal)}</b></div>`).join("")}
   ${r.tipo==="Envío a domicilio"?`<div class="linea"><span>Envío${r.envio?"":" (gratis)"}</span><b>${money(r.envio)}</b></div>`:""}${r.bolsa?`<div class="linea"><span>Bolsa retornable</span><b>${money(r.bolsa)}</b></div>`:""}
   <div class="total"><span>Total a pagar al recibir</span><span>${money(r.total)}</span></div>
-  <p>${r.tipo==="Retiro sábado"?`Retirás el ${esc(r.retiroTxt)} de 10 a 13 hs.`:`Te lo llevamos el ${esc(r.entregaTxt)} a: ${esc(dir)}`}</p>
+  <p>${r.tipo==="Retiro sábado"?`Retirás tu pedido el ${esc(r.retiroTxt)} de 10 a 13 hs${r.retiroDir?" en <b>"+esc(r.retiroDir)+"</b>":""}.`:`Te lo llevamos el ${esc(r.entregaTxt)} a: ${esc(dir)}`}</p>
   ${dif?`<p style="margin-bottom:6px">¡Último paso! Tocá el botón desde tu celular para entrar al grupo 👇</p><p><a class="btn" style="display:inline-block;text-decoration:none;background:#25d366;color:#fff" href="${GRUPO_WSP}" target="_blank" rel="noopener">💬 Unirme al grupo de WhatsApp</a></p>`:""}
   <div class="noprint" style="display:flex;gap:10px"><button class="btn" style="background:var(--hoja);color:#fff" onclick="print()">Guardar / imprimir</button><button class="link" onclick="cerrar()">Cerrar</button></div></div>`);
 }
